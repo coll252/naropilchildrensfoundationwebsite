@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naropil Children Foundation | Empowering Children, Transforming Lives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { blue: '#005b96', blueDark: '#013a63', green: '#2a9d8f', greenDark: '#21867a' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .page-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 12px 20px; border-radius: 8px; color: white; font-weight: 500; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); opacity: 0; transform: translateX(100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .toast.show { opacity: 1; transform: translateX(0); }
+        .toast.success { background-color: #10b981; }
+        .toast.error { background-color: #ef4444; }
+        .toast.info { background-color: #3b82f6; }
+        
+        .loader { border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top: 2px solid white; width: 18px; height: 18px; animation: spin 0.8s linear infinite; display: none; margin-left: 8px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        button.loading .loader { display: inline-block; }
+        button.loading .btn-text { opacity: 0.7; }
+
+        .stat-card:hover .icon-box { transform: scale(1.1) rotate(5deg); }
+        .icon-box { transition: transform 0.3s ease; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #005b96; border-radius: 10px; }
+
+        /* Dashboard specific */
+        .admin-tab-content { display: none; }
+        .admin-tab-content.active { display: block; animation: fadeIn 0.3s ease-out; }
+        .admin-nav-link.active { background-color: #013a63; color: white; border-left: 4px solid #2a9d8f; }
+
+        /* Lightbox */
+        #lightbox { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; flex-direction: column; opacity: 0; transition: opacity 0.3s; }
+        #lightbox.active { display: flex; opacity: 1; }
+        #lightbox img { max-width: 90%; max-height: 80vh; border-radius: 8px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
+        
+        /* Accordion */
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .faq-item.active .faq-answer { max-height: 200px; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <header class="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 w-full" id="public-header">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="switchPage('home')">
+                <img src="https://lh3.googleusercontent.com/ZYghi4KJcJ1PNR3zOLCD2j60ZeUB13zB-4_eRGfuF_neW2R8sAXEEaVQcryEXqwGXsnV9ZAs_molWp9W=w1521" alt="Naropil Logo" class="w-20 h-22 rounded-full object-cover shadow-sm transition-transform group-hover:scale-210">
+                <div>
+                    <h1 class="font-bold text-brand-blueDark text-lg leading-tight">Naropil Children</h1>
+                    <p class="text-[10px] text-brand-green font-bold tracking-[0.2em] uppercase">Foundation</p>
+                </div>
+            </div>
+
+            <nav class="hidden lg:flex items-center gap-6 font-semibold text-sm text-gray-600">
+                <a href="javascript:void(0)" onclick="switchPage('home')" class="hover:text-brand-blue transition">Home</a>
+                <a href="javascript:void(0)" onclick="switchPage('about')" class="hover:text-brand-blue transition">About</a>
+                <a href="javascript:void(0)" onclick="switchPage('programs')" class="hover:text-brand-blue transition">Programs</a>
+                <a href="javascript:void(0)" onclick="switchPage('impact')" class="hover:text-brand-blue transition">Impact</a>
+                <a href="javascript:void(0)" onclick="switchPage('gallery')" class="hover:text-brand-blue transition">Gallery</a>
+                <a href="javascript:void(0)" onclick="switchPage('news')" class="hover:text-brand-blue transition">News</a>
+                <a href="javascript:void(0)" onclick="switchPage('contact')" class="hover:text-brand-blue transition">Contact</a>
+                <button onclick="switchPage('donate')" class="bg-brand-green hover:bg-brand-greenDark text-white px-6 py-2.5 rounded-full shadow-md transition-all hover:shadow-lg active:scale-95 ml-2">Donate Now</button>
+            </nav>
+
+            <button class="lg:hidden text-gray-600 text-2xl p-2" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars" id="menu-icon"></i>
+            </button>
+        </div>
+        
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t p-6 flex flex-col gap-4 text-center shadow-2xl absolute w-full transition-all">
+            <a href="javascript:void(0)" onclick="switchPage('home')" class="block font-semibold text-gray-700">Home</a>
+            <a href="javascript:void(0)" onclick="switchPage('about')" class="block font-semibold text-gray-700">About</a>
+            <a href="javascript:void(0)" onclick="switchPage('programs')" class="block font-semibold text-gray-700">Programs</a>
+            <a href="javascript:void(0)" onclick="switchPage('impact')" class="block font-semibold text-gray-700">Impact</a>
+            <a href="javascript:void(0)" onclick="switchPage('gallery')" class="block font-semibold text-gray-700">Gallery</a>
+            <a href="javascript:void(0)" onclick="switchPage('news')" class="block font-semibold text-gray-700">News & Events</a>
+            <a href="javascript:void(0)" onclick="switchPage('contact')" class="block font-semibold text-gray-700">Contact</a>
+            <button onclick="switchPage('donate')" class="w-full bg-brand-green text-white py-3 rounded-xl font-bold mt-2">Donate Now</button>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- HERO SECTION -->
+        <section id="home" class="page-section active">
+            <div class="relative bg-brand-blueDark text-white pt-24 pb-40 px-4 overflow-hidden">
+                <div class="absolute inset-0 opacity-30 bg-[url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-brand-blueDark/80 to-brand-blueDark"></div>
+                
+                <div class="container mx-auto relative z-10 text-center max-w-4xl">
+                    <span class="inline-block py-1 px-4 bg-brand-green/20 text-brand-green text-xs font-bold rounded-full border border-brand-green/30 uppercase tracking-widest mb-6"><i class="fas fa-globe-africa mr-1"></i> Impacting Kenya</span>
+                    <h2 class="text-4xl md:text-7xl font-serif font-bold mb-8 leading-tight">Empowering Children, <br><span class="text-brand-green relative inline-block">Transforming<svg class="absolute w-full h-3 -bottom-1 left-0 text-brand-green opacity-50" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 15 100 5" stroke="currentColor" stroke-width="4" fill="transparent"/></svg></span> Lives</h2>
+                    <p class="text-lg md:text-2xl text-blue-100/80 mb-10 max-w-2xl mx-auto leading-relaxed">Providing education, healthcare, and sustainable support to vulnerable children across marginalized communities.</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-5">
+                        <button onclick="switchPage('donate')" class="group bg-brand-green hover:bg-brand-greenDark px-10 py-4 rounded-full font-bold text-lg shadow-xl transition-all flex items-center justify-center gap-2">
+                            Make a Donation <i class="fas fa-heart text-sm transition-transform group-hover:scale-125"></i>
+                        </button>
+                        <button onclick="switchPage('volunteer')" class="bg-white/10 hover:bg-white/20 border border-white/30 px-10 py-4 rounded-full font-bold text-lg backdrop-blur-md transition-all">Become a Volunteer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-4 -mt-20 relative z-20 mb-20">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="stat-card bg-white p-8 rounded-2xl shadow-xl border border-gray-100 hover:border-brand-blue transition-all group">
+                        <div class="icon-box w-14 h-14 bg-blue-50 text-brand-blue rounded-xl flex items-center justify-center text-2xl mb-6"><i class="fas fa-book-reader"></i></div>
+                        <h3 class="font-bold text-xl mb-3 text-brand-blueDark">Education Access</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Ensuring school fees, stationery, and uniforms for over 200 children annually.</p>
+                        <div class="w-full bg-gray-100 rounded-full h-2 mb-1"><div class="bg-brand-blue h-2 rounded-full" style="width: 85%"></div></div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase text-right">85% of Goal</p>
+                    </div>
+                    <div class="stat-card bg-white p-8 rounded-2xl shadow-xl border border-gray-100 hover:border-brand-green transition-all group">
+                        <div class="icon-box w-14 h-14 bg-green-50 text-brand-green rounded-xl flex items-center justify-center text-2xl mb-6"><i class="fas fa-stethoscope"></i></div>
+                        <h3 class="font-bold text-xl mb-3 text-brand-blueDark">Healthcare Support</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Medical camps and health insurance coverage for children in slums.</p>
+                        <div class="w-full bg-gray-100 rounded-full h-2 mb-1"><div class="bg-brand-green h-2 rounded-full" style="width: 60%"></div></div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase text-right">60% of Goal</p>
+                    </div>
+                    <div class="stat-card bg-white p-8 rounded-2xl shadow-xl border border-gray-100 hover:border-orange-100 transition-all group">
+                        <div class="icon-box w-14 h-14 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center text-2xl mb-6"><i class="fas fa-seedling"></i></div>
+                        <h3 class="font-bold text-xl mb-3 text-brand-blueDark">Youth Mentorship</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Life skills training and career guidance to help youth transition into self-reliance.</p>
+                        <div class="w-full bg-gray-100 rounded-full h-2 mb-1"><div class="bg-orange-400 h-2 rounded-full" style="width: 92%"></div></div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase text-right">92% of Goal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Donation Wall -->
+            <div class="container mx-auto px-4 py-10 bg-gray-50 rounded-3xl">
+                <div class="flex flex-col md:flex-row items-center justify-between mb-8 gap-4 px-4">
+                    <div>
+                        <h2 class="text-2xl font-serif font-bold text-brand-blueDark flex items-center gap-2"><i class="fas fa-broadcast-tower text-brand-green text-lg"></i> Live Kindness Feed</h2>
+                        <p class="text-gray-500 text-sm">Real-time impact from our wonderful supporters.</p>
+                    </div>
+                    <button onclick="switchPage('donate')" class="text-brand-blue text-sm font-bold border-b-2 border-brand-blue pb-0.5 hover:text-brand-green hover:border-brand-green transition-colors">Add your name</button>
+                </div>
+                <div id="public-donation-wall" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Dynamic Home Content (Real-time Gallery & News) -->
+            <div class="container mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Home Gallery Preview -->
+                <div>
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <span class="text-brand-green font-bold text-xs uppercase tracking-widest block mb-1">Live Updates</span>
+                            <h2 class="text-2xl font-serif font-bold text-brand-blueDark">Recent Highlights</h2>
+                        </div>
+                        <button onclick="switchPage('gallery')" class="text-brand-blue text-sm font-bold hover:text-brand-green transition-colors">View Gallery <i class="fas fa-arrow-right ml-1"></i></button>
+                    </div>
+                    <div id="public-home-gallery" class="grid grid-cols-2 gap-4">
+                        <div class="col-span-full text-center text-gray-400 py-10 bg-gray-50 rounded-2xl border border-gray-100">Loading highlights...</div>
+                    </div>
+                </div>
+
+                <!-- Home News Preview -->
+                <div>
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <span class="text-brand-green font-bold text-xs uppercase tracking-widest block mb-1">Foundation News</span>
+                            <h2 class="text-2xl font-serif font-bold text-brand-blueDark">Latest Updates</h2>
+                        </div>
+                        <button onclick="switchPage('news')" class="text-brand-blue text-sm font-bold hover:text-brand-green transition-colors">All News <i class="fas fa-arrow-right ml-1"></i></button>
+                    </div>
+                    <div id="public-home-news" class="space-y-4">
+                        <div class="col-span-full text-center text-gray-400 py-10 bg-gray-50 rounded-2xl border border-gray-100">Loading updates...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="page-section container mx-auto px-4 py-20">
+            <div class="flex flex-col lg:flex-row gap-16 items-center mb-24">
+                <div class="w-full lg:w-1/2 relative">
+                    <div class="absolute -top-4 -left-4 w-24 h-24 bg-brand-green rounded-full -z-10 opacity-20"></div>
+                    <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=2070&auto=format&fit=crop" alt="Children laughing" class="rounded-3xl shadow-2xl w-full object-cover h-[500px]">
+                    <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-2xl shadow-xl max-w-xs border border-gray-100">
+                        <p class="text-brand-blue font-bold text-4xl mb-1">10+</p>
+                        <p class="text-gray-500 text-sm font-medium uppercase tracking-wider">Years of community service</p>
+                    </div>
+                </div>
+                <div class="w-full lg:w-1/2">
+                    <span class="text-brand-green font-bold text-xs uppercase tracking-widest mb-2 block">Our Story</span>
+                    <h2 class="text-4xl font-serif font-bold text-brand-blueDark mb-6">Breaking the Cycle of Poverty</h2>
+                    <div class="space-y-6 text-gray-600 leading-relaxed text-lg">
+                        <p>Naropil Children Foundation emerged from a deep concern for the high number of children unable to access basic education and healthcare. We believe poverty should not dictate a child's potential.</p>
+                        <p>Our approach is holistic; we don't just pay fees. We walk the journey with each child, offering psychological, emotional, and social support needed to heal from trauma and build confidence.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion inside About -->
+            <div class="max-w-3xl mx-auto">
+                <h3 class="text-2xl font-serif font-bold text-center text-brand-blueDark mb-8">Frequently Asked Questions</h3>
+                <div class="space-y-4">
+                    <div class="faq-item bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <button class="w-full px-6 py-4 text-left font-bold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                            How are the children selected? <i class="fas fa-chevron-down text-gray-400 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-answer px-6 pb-0 text-gray-600 text-sm">
+                            <div class="pb-4">We work with local community leaders, schools, and government administrators to identify the most vulnerable cases, prioritizing total orphans and children from extreme poverty backgrounds.</div>
+                        </div>
+                    </div>
+                    <div class="faq-item bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <button class="w-full px-6 py-4 text-left font-bold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                            Can I sponsor a specific child? <i class="fas fa-chevron-down text-gray-400 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-answer px-6 pb-0 text-gray-600 text-sm">
+                            <div class="pb-4">Yes! While general donations go to a pool, we have a dedicated sponsorship program where you receive academic progress reports and letters from your sponsored child. Contact us for details.</div>
+                        </div>
+                    </div>
+                    <div class="faq-item bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <button class="w-full px-6 py-4 text-left font-bold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                            Are my donations tax-deductible? <i class="fas fa-chevron-down text-gray-400 faq-icon transition-transform"></i>
+                        </button>
+                        <div class="faq-answer px-6 pb-0 text-gray-600 text-sm">
+                            <div class="pb-4">Yes, Naropil Children Foundation is a registered NGO under the NGO Coordination Board of Kenya. We provide official receipts for all contributions.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROGRAMS SECTION -->
+        <section id="programs" class="page-section bg-gray-50 py-24 border-y border-gray-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-4xl font-serif font-bold text-brand-blueDark mb-4">Our Core Programs</h2>
+                    <p class="text-gray-500">Targeted interventions designed to address the unique challenges faced by vulnerable families.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="bg-white rounded-2xl p-8 hover:shadow-2xl transition-all border border-gray-100 group">
+                        <div class="w-14 h-14 bg-blue-50 text-brand-blue rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-graduation-cap"></i></div>
+                        <h3 class="text-xl font-bold mb-3 text-brand-blueDark">Education</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Scholarships for primary, secondary, and tertiary education for orphaned children.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-8 hover:shadow-2xl transition-all border border-gray-100 group">
+                        <div class="w-14 h-14 bg-green-50 text-brand-green rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-heart"></i></div>
+                        <h3 class="text-xl font-bold mb-3 text-brand-blueDark">Health</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Ensuring access to medical care, NHIF coverage, and nutritious meals.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-8 hover:shadow-2xl transition-all border border-gray-100 group">
+                        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-users"></i></div>
+                        <h3 class="text-xl font-bold mb-3 text-brand-blueDark">Mentorship</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Guidance, emotional support, and career counseling to navigate challenges.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-8 hover:shadow-2xl transition-all border border-gray-100 group">
+                        <div class="w-14 h-14 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-home"></i></div>
+                        <h3 class="text-xl font-bold mb-3 text-brand-blueDark">Livelihoods</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-4">Empowering guardians with vocational skills and micro-grants.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPACT SECTION -->
+        <section id="impact" class="page-section container mx-auto px-4 py-24 text-center">
+            <h2 class="text-4xl font-serif font-bold text-brand-blueDark mb-4">Our Growing Impact</h2>
+            <p class="text-gray-500 mb-16 max-w-xl mx-auto">Numbers don't tell the whole story, but they show the scale of transformation you're making possible.</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100"><p class="text-5xl font-bold text-brand-blue mb-2">520</p><p class="text-gray-500 uppercase tracking-widest text-xs font-bold">Children Schooled</p></div>
+                <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100"><p class="text-5xl font-bold text-brand-green mb-2">1.2M</p><p class="text-gray-500 uppercase tracking-widest text-xs font-bold">Meals Provided</p></div>
+                <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100"><p class="text-5xl font-bold text-orange-500 mb-2">56</p><p class="text-gray-500 uppercase tracking-widest text-xs font-bold">Health Camps</p></div>
+                <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100"><p class="text-5xl font-bold text-purple-600 mb-2">85%</p><p class="text-gray-500 uppercase tracking-widest text-xs font-bold">Graduation Rate</p></div>
+            </div>
+
+            <div class="mt-16 bg-brand-blueDark rounded-3xl p-12 text-white text-left relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-1/3 h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                <div class="relative z-10">
+                    <i class="fas fa-quote-left text-brand-green text-4xl mb-6 opacity-50"></i>
+                    <p class="text-2xl font-serif italic mb-8 max-w-4xl leading-relaxed">"Naropil Foundation didn't just pay my school fees; they gave me a family. Today I am studying to be a clinical officer so I can give back to my community."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center text-xl font-bold border-2 border-brand-green">G</div>
+                        <div><p class="font-bold">Grace Atieno</p><p class="text-brand-green text-xs uppercase font-bold tracking-widest">Beneficiary</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC GALLERY SECTION -->
+        <section id="gallery" class="page-section bg-gray-900 text-white py-24">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-serif font-bold text-white mb-4">Moments of Joy</h2>
+                    <p class="text-gray-400">Glimpses into the lives we touch every day.</p>
+                </div>
+                
+                <div id="public-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="col-span-full text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-2xl"></i> Loading gallery...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEWS & EVENTS SECTION -->
+        <section id="news" class="page-section container mx-auto px-4 py-24">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-4xl font-serif font-bold text-brand-blueDark mb-2">Latest Updates</h2>
+                    <p class="text-gray-500">News, events, and foundation announcements.</p>
+                </div>
+            </div>
+            <div id="public-news-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="col-span-full text-center text-gray-500 py-10">Loading updates...</div>
+            </div>
+        </section>
+
+        <!-- VOLUNTEER SECTION -->
+        <section id="volunteer" class="page-section container mx-auto px-4 py-24">
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
+                <div class="w-full md:w-1/3 bg-brand-green p-10 text-white flex flex-col justify-center">
+                    <h2 class="text-3xl font-serif font-bold mb-4">Join the Team</h2>
+                    <p class="opacity-90 mb-8 text-sm leading-relaxed">Your time and skills are just as valuable as money. Apply to volunteer on the ground.</p>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-200"></i> Field Missions</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-200"></i> Mentorship Camps</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-200"></i> Admin Support</li>
+                    </ul>
+                </div>
+                <div class="w-full md:w-2/3 p-10">
+                    <form id="volunteerForm" class="space-y-4" onsubmit="submitVolunteer(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
+                                <input type="text" required id="vol_name" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-green outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email</label>
+                                <input type="email" required id="vol_email" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-green outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Skills / Expertise</label>
+                            <input type="text" placeholder="e.g. Nursing, Photography, Teaching" id="vol_skills" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-green outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Motivation</label>
+                            <textarea rows="3" id="vol_message" placeholder="Why do you want to join us?" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-green outline-none"></textarea>
+                        </div>
+                        <button type="submit" id="btn-volunteer" class="w-full bg-brand-blue text-white py-4 rounded-xl font-bold shadow-md hover:bg-brand-blueDark transition flex items-center justify-center">
+                            <span class="btn-text">Submit Application</span>
+                            <div class="loader"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- DONATE SECTION -->
+        <section id="donate" class="page-section container mx-auto px-4 py-24">
+            <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+                <div class="bg-gray-900 p-8 text-white text-center relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-brand-green rounded-full opacity-20"></div>
+                    <h2 class="text-3xl font-serif font-bold mb-2 relative z-10">Donate via M-Pesa</h2>
+                    <p class="text-gray-300 text-sm relative z-10">100% of your donation goes to program costs.</p>
+                </div>
+                <div class="p-8">
+                    <form id="donateForm" onsubmit="handleDonation(event)" class="space-y-5">
+                        <div class="flex gap-2 mb-2">
+                            <button type="button" class="flex-1 py-2 border-2 border-brand-green bg-green-50 text-brand-green rounded-xl font-bold text-sm"><i class="fas fa-mobile-alt mr-1"></i> M-Pesa</button>
+                            <button type="button" class="flex-1 py-2 border border-gray-200 text-gray-400 rounded-xl font-bold text-sm cursor-not-allowed" title="Coming Soon"><i class="fas fa-credit-card mr-1"></i> Card</button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Your Name</label>
+                            <input type="text" id="don_name" required placeholder="John Doe" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-green outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">M-Pesa Number</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-3.5 text-gray-400 font-bold">+254</span>
+                                <input type="tel" id="don_phone" required placeholder="712345678" class="w-full pl-16 pr-4 py-3 border border-gray-200 rounded-xl focus:border-brand-green outline-none font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Amount (KES)</label>
+                            <input type="number" id="don_amount" required min="10" placeholder="1000" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-green outline-none font-bold text-lg">
+                        </div>
+
+                        <button type="submit" id="btn-donate" class="w-full bg-brand-green hover:bg-brand-greenDark text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center text-lg mt-4">
+                            <span class="btn-text">Support Now</span>
+                            <div class="loader"></div>
+                        </button>
+                    </form>
+                    
+                    <div id="mpesa-instructions" class="hidden mt-6 bg-green-50 p-5 rounded-2xl border border-green-100 text-center">
+                        <i class="fas fa-spinner fa-spin text-brand-green text-3xl mb-3"></i>
+                        <p class="font-bold text-brand-greenDark">Check your phone!</p>
+                        <p class="text-xs text-gray-600 mt-2">Enter your M-Pesa PIN on the prompt sent to your device to complete the transaction.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="page-section container mx-auto px-4 py-24">
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-12 bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="w-full md:w-2/5 bg-brand-blueDark text-white p-10">
+                    <h2 class="text-3xl font-serif font-bold mb-6">Get In Touch</h2>
+                    <p class="text-blue-100 mb-10 text-sm leading-relaxed">We are always open to discussing new partnerships, volunteer opportunities, or just answering your questions.</p>
+                    <div class="space-y-6 text-sm">
+                        <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-brand-green"><i class="fas fa-map-marker-alt"></i></div><p>Nairobi, Kenya</p></div>
+                        <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-brand-green"><i class="fas fa-phone"></i></div><p>0722523591</p></div>
+                        <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-brand-green"><i class="fas fa-envelope"></i></div><p>naropilchildrenfoundation@gmail.com</p></div>
+                    </div>
+                </div>
+                <div class="w-full md:w-3/5 p-10">
+                    <form id="contactForm" onsubmit="submitContact(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Name</label><input type="text" id="contact_name" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-blue outline-none bg-gray-50"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email</label><input type="email" id="contact_email" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-blue outline-none bg-gray-50"></div>
+                        </div>
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Subject</label><input type="text" id="contact_subject" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-blue outline-none bg-gray-50"></div>
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Message</label><textarea id="contact_message" required rows="4" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-brand-blue outline-none bg-gray-50"></textarea></div>
+                        <button type="submit" id="btn-contact" class="bg-brand-blue text-white font-bold py-3 px-8 rounded-xl shadow-md hover:bg-brand-blueDark transition-all flex items-center justify-center mt-2">
+                            <span class="btn-text">Send Message</span><div class="loader"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECURE PORTAL LOGIN -->
+        <section id="portal-login" class="page-section container mx-auto px-4 py-32">
+            <div class="max-w-md mx-auto bg-white p-10 rounded-3xl shadow-2xl border border-gray-100">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-brand-blueDark text-white rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-handshake"></i></div>
+                    <h2 class="text-2xl font-bold text-gray-800">Partner Portal</h2>
+                    <p class="text-gray-500 text-sm mt-1">Secure access for registered partners</p>
+                </div>
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email Address</label>
+                        <input type="email" id="login_email" required class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-blueDark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                        <input type="password" id="login_password" required class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:border-brand-blueDark">
+                    </div>
+                    <button type="submit" id="btn-login" class="w-full bg-brand-blueDark hover:bg-gray-900 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center mt-6">
+                        <span class="btn-text">Sign In</span><div class="loader"></div>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- FULL ADMIN DASHBOARD -->
+        <section id="dashboard" class="page-section bg-gray-100 min-h-screen">
+            <div class="flex flex-col md:flex-row min-h-screen">
+                <!-- Sidebar -->
+                <aside class="w-full md:w-64 bg-brand-blueDark text-white shadow-xl flex-shrink-0 z-20">
+                    <div class="p-5 flex justify-between items-center border-b border-white/10">
+                        <div class="flex items-center gap-3">
+                            <img src="https://lh3.googleusercontent.com/ZYghi4KJcJ1PNR3zOLCD2j60ZeUB13zB-4_eRGfuF_neW2R8sAXEEaVQcryEXqwGXsnV9ZAs_molWp9W=w1521" alt="Naropil Logo" class="w-8 h-8 rounded-full object-cover border border-white/20">
+                            <h2 class="font-bold tracking-tight">Portal</h2>
+                        </div>
+                        <button class="md:hidden text-white" onclick="window.toggleAdminNav()"><i class="fas fa-bars"></i></button>
+                    </div>
+                    
+                    <nav id="admin-nav" class="hidden md:block py-4">
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('overview')" class="admin-nav-link active flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-chart-pie w-5"></i> Overview</a>
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('gallery')" class="admin-nav-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-images w-5"></i> Gallery Manager</a>
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('news')" class="admin-nav-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-bullhorn w-5"></i> News & Events</a>
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('messages')" class="admin-nav-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-envelope w-5"></i> Inquiries</a>
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('volunteers')" class="admin-nav-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-hands-helping w-5"></i> Volunteers</a>
+                        <a href="javascript:void(0)" onclick="window.switchAdminTab('subscribers')" class="admin-nav-link flex items-center gap-3 px-6 py-3 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition"><i class="fas fa-users w-5"></i> Subscribers</a>
+                    </nav>
+                    
+                    <div class="p-6 border-t border-white/10 mt-auto hidden md:block">
+                        <p class="text-xs text-gray-400 mb-2">Logged in as:</p>
+                        <p id="admin-display-name" class="text-sm font-bold truncate mb-4">Admin User</p>
+                        <button onclick="window.logout()" class="w-full bg-red-500/20 text-red-300 hover:bg-red-500 hover:text-white py-2 rounded transition text-sm font-bold border border-red-500/50"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+                    </div>
+                </aside>
+
+                <!-- Dashboard Content Area -->
+                <div class="flex-grow p-4 md:p-8 overflow-y-auto">
+                    
+                    <!-- TAB: OVERVIEW -->
+                    <div id="tab-overview" class="admin-tab-content active">
+                        <div class="flex justify-between items-center mb-8">
+                            <h2 class="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
+                            <button onclick="switchPage('home')" class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm shadow-sm hover:bg-gray-50"><i class="fas fa-external-link-alt mr-2"></i>View Live Site</button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"><p class="text-xs font-bold text-gray-400 uppercase mb-1">Total Donations</p><h3 class="text-3xl font-bold text-brand-green" id="dash-total-donations">KES 0</h3></div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"><p class="text-xs font-bold text-gray-400 uppercase mb-1">Messages</p><h3 class="text-3xl font-bold text-gray-800" id="dash-total-messages">0</h3></div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"><p class="text-xs font-bold text-gray-400 uppercase mb-1">Volunteers</p><h3 class="text-3xl font-bold text-gray-800" id="dash-total-volunteers">0</h3></div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"><p class="text-xs font-bold text-gray-400 uppercase mb-1">Subscribers</p><h3 class="text-3xl font-bold text-gray-800" id="dash-total-subscribers">0</h3></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-5 border-b border-gray-100"><h3 class="font-bold text-gray-800">Recent M-Pesa Donations</h3></div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-gray-50 text-gray-400 font-bold uppercase text-xs"><tr><th class="p-4">Donor Name</th><th class="p-4">Phone</th><th class="p-4">Amount</th><th class="p-4">Date</th></tr></thead>
+                                    <tbody id="dash-table-donations" class="divide-y divide-gray-50"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: GALLERY -->
+                    <div id="tab-gallery" class="admin-tab-content">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Gallery Management</h2>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                            <h3 class="font-bold text-gray-800 mb-4">Add New Image</h3>
+                            <form id="addGalleryForm" onsubmit="window.adminAddGalleryImage(event)" class="flex flex-col md:flex-row gap-4 items-end">
+                                <div class="flex-grow w-full">
+                                    <label class="block text-xs font-bold text-gray-500 mb-1">Image URL (HTTPS)</label>
+                                    <input type="url" id="gal_url" required placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:border-brand-blue text-sm">
+                                </div>
+                                <div class="flex-grow w-full">
+                                    <label class="block text-xs font-bold text-gray-500 mb-1">Short Caption</label>
+                                    <input type="text" id="gal_caption" required placeholder="Kids smiling at school" class="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:border-brand-blue text-sm">
+                                </div>
+                                <button type="submit" id="btn-add-gal" class="bg-brand-blue text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-brand-blueDark transition whitespace-nowrap h-[42px] flex items-center">
+                                    <span class="btn-text">Publish Image</span><div class="loader"></div>
+                                </button>
+                            </form>
+                        </div>
+                        <h3 class="font-bold text-gray-800 mb-4">Live Gallery</h3>
+                        <div id="admin-gallery-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                    </div>
+
+                    <!-- TAB: NEWS & EVENTS -->
+                    <div id="tab-news" class="admin-tab-content">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">News & Events</h2>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                            <h3 class="font-bold text-gray-800 mb-4">Post Update</h3>
+                            <form id="addNewsForm" onsubmit="window.adminAddNews(event)" class="space-y-4">
+                                <div><label class="block text-xs font-bold text-gray-500 mb-1">Title</label><input type="text" id="news_title" required class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand-blue"></div>
+                                <div><label class="block text-xs font-bold text-gray-500 mb-1">Content / Description</label><textarea id="news_content" required rows="3" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand-blue"></textarea></div>
+                                <button type="submit" id="btn-add-news" class="bg-brand-green text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-brand-greenDark transition flex items-center w-max"><span class="btn-text">Publish Post</span><div class="loader"></div></button>
+                            </form>
+                        </div>
+                        <div id="admin-news-list" class="space-y-4"></div>
+                    </div>
+
+                    <!-- TAB: MESSAGES -->
+                    <div id="tab-messages" class="admin-tab-content">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Inquiries & Contact Forms</h2>
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div id="admin-messages-list" class="divide-y divide-gray-100"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: VOLUNTEERS -->
+                    <div id="tab-volunteers" class="admin-tab-content">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Volunteer Applications</h2>
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-50 text-gray-400 font-bold uppercase text-xs"><tr><th class="p-4">Applicant</th><th class="p-4">Skills</th><th class="p-4 w-1/3">Motivation</th><th class="p-4">Status</th><th class="p-4">Action</th></tr></thead>
+                                <tbody id="admin-volunteers-list" class="divide-y divide-gray-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB: SUBSCRIBERS -->
+                    <div id="tab-subscribers" class="admin-tab-content">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Newsletter Subscribers</h2>
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 max-w-2xl">
+                            <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                                <p class="text-sm text-gray-500 font-bold">Email List</p>
+                                <button class="text-xs text-brand-blue font-bold border border-brand-blue px-3 py-1 rounded bg-white hover:bg-brand-blue hover:text-white transition">Export to Mailchimp (CSV)</button>
+                            </div>
+                            <ul id="admin-subscribers-list" class="divide-y divide-gray-100 p-4 max-h-[600px] overflow-y-auto text-sm text-gray-700 font-medium"></ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="main-footer" class="bg-gray-900 text-gray-400 py-16 border-t-4 border-brand-green">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <img src="https://lh3.googleusercontent.com/ZYghi4KJcJ1PNR3zOLCD2j60ZeUB13zB-4_eRGfuF_neW2R8sAXEEaVQcryEXqwGXsnV9ZAs_molWp9W=w1521" alt="Naropil Logo" class="w-20 h-22 rounded-full object-cover shadow-md border border-gray-700">
+                    <h2 class="text-white font-bold text-lg">Naropil Childrens Foundation</h2>
+                </div>
+                <p class="text-sm leading-relaxed mb-6">Dedicated to the sustainable improvement of life for vulnerable children in marginalized communities.</p>
+                <div class="flex gap-3">
+                    <a href="#" class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center hover:bg-brand-blue hover:text-white transition-all"><i class="fab fa-facebook-f text-sm"></i></a>
+                    <a href="#" class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center hover:bg-brand-green hover:text-white transition-all"><i class="fab fa-instagram text-sm"></i></a>
+                    <a href="#" class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center hover:text-white transition-all"><i class="fab fa-twitter text-sm"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-white font-bold mb-6">Quick Links</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="javascript:void(0)" onclick="switchPage('home')" class="hover:text-brand-green transition">Homepage</a></li>
+                    <li><a href="javascript:void(0)" onclick="switchPage('about')" class="hover:text-brand-green transition">About & FAQ</a></li>
+                    <li><a href="javascript:void(0)" onclick="switchPage('programs')" class="hover:text-brand-green transition">Our Work</a></li>
+                    <li><a href="javascript:void(0)" onclick="switchPage('donate')" class="hover:text-brand-green transition">Donate</a></li>
+                    <li><a href="javascript:void(0)" onclick="switchPage('portal-login')" class="hover:text-brand-green transition">Partner Login</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-white font-bold mb-6">Contact</h3>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-start gap-3"><i class="fas fa-map-marker-alt mt-1 text-brand-green"></i> ZIP CODE 20500,PO BOX 217 NAROK, KENYA</li>
+                    <li class="flex items-start gap-3"><i class="fas fa-phone mt-1 text-brand-green"></i> 0722523591</li>
+                    <li class="flex items-start gap-3"><i class="fas fa-envelope mt-1 text-brand-green"></i> naropilchildrenfoundation@gmail.com</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-white font-bold mb-6">Newsletter</h3>
+                <p class="text-sm mb-4">Stay updated with stories of impact.</p>
+                <form onsubmit="window.submitNewsletter(event)" class="flex gap-2">
+                    <input type="email" id="nl_email" required placeholder="Email Address" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 w-full text-white text-sm focus:border-brand-green outline-none">
+                    <button type="submit" id="btn-nl" class="bg-brand-green hover:bg-brand-greenDark transition text-white px-4 py-2 rounded-lg flex items-center justify-center"><i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 mt-16 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center text-xs">
+            <p>&copy; 2024 Naropil Children Foundation. Registered NGO.</p>
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Transparency</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Elements -->
+    <div id="toast-container"></div>
+    <div id="lightbox" onclick="this.classList.remove('active')"><img id="lightbox-img" src="" alt="Gallery Image"></div>
+
+    <!-- UI Scripts & REST API Integration -->
+    <script>
+        // Set this strictly to your Node.js backend URL running locally
+        const API_BASE = 'http://localhost:5000/api';
+        
+        // --- UI FUNCTIONS ---
+        window.switchPage = function(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            const footer = document.getElementById('main-footer');
+            const header = document.getElementById('public-header');
+            
+            if(pageId === 'dashboard') {
+                if(!localStorage.getItem('adminToken')) {
+                    pageId = 'portal-login';
+                    window.showToast('Authentication required', 'error');
+                } else {
+                    footer.style.display = 'none';
+                    header.style.display = 'none';
+                    if (window.loadDashboardData) window.loadDashboardData();
+                }
+            } else {
+                footer.style.display = 'block';
+                header.style.display = 'block';
+            }
+
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('mobile-menu').classList.add('hidden');
+            document.getElementById('menu-icon').className = 'fas fa-bars';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleMobileMenu = function() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.toggle('hidden');
+            icon.className = menu.classList.contains('hidden') ? 'fas fa-bars' : 'fas fa-times';
+        };
+
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
+            toast.innerHTML = `<i class="fas ${icon} mr-2"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+        };
+
+        window.setLoading = function(btnId, isLoading) {
+            const btn = document.getElementById(btnId);
+            if(!btn) return;
+            if(isLoading) { btn.classList.add('loading'); btn.disabled = true; } 
+            else { btn.classList.remove('loading'); btn.disabled = false; }
+        };
+
+        window.openLightbox = function(url) {
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox').classList.add('active');
+        };
+
+        window.switchAdminTab = (tabId) => {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.admin-nav-link').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+            if(window.innerWidth < 768) document.getElementById('admin-nav').classList.add('hidden');
+        };
+
+        window.toggleAdminNav = () => { document.getElementById('admin-nav').classList.toggle('hidden'); };
+
+        // --- REST API CALLS ---
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = localStorage.getItem('adminToken');
+            if(token) headers['Authorization'] = `Bearer ${token}`;
+
+            const config = { method, headers };
+            if(body) config.body = JSON.stringify(body);
+
+            try {
+                const res = await fetch(`${API_BASE}${endpoint}`, config);
+                const contentType = res.headers.get("content-type");
+                let data = contentType && contentType.includes("application/json") ? await res.json() : await res.text();
+
+                if(!res.ok) throw new Error((typeof data === 'object' && data.error) ? data.error : `HTTP ${res.status}: Backend Error`);
+                return data;
+            } catch (err) {
+                console.error('API Error:', err);
+                throw err;
+            }
+        }
+
+        // --- PUBLIC ACTIONS ---
+        window.onload = () => {
+            loadPublicData();
+            if(localStorage.getItem('adminEmail')) {
+                document.getElementById('admin-display-name').innerText = localStorage.getItem('adminEmail');
+            }
+        };
+
+        async function loadPublicData() {
+            try {
+                // Fetch Donations
+                apiCall('/public/donations').then(docs => {
+                    const wall = document.getElementById('public-donation-wall');
+                    if (wall) {
+                        wall.innerHTML = docs.length ? '' : '<div class="col-span-full text-center text-gray-400 py-4">Be the first to donate today!</div>';
+                        docs.forEach(d => {
+                            const ini = d.name.split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2);
+                            wall.innerHTML += `<div class="bg-white p-4 rounded-2xl shadow-sm flex flex-col items-center text-center"><div class="w-10 h-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center font-bold text-xs mb-2">${ini}</div><p class="text-xs font-bold text-gray-800 line-clamp-1">${d.name}</p><p class="text-[10px] text-brand-green font-bold">KES ${Number(d.amount).toLocaleString()}</p></div>`;
+                        });
+                    }
+                }).catch(err => {
+                    const wall = document.getElementById('public-donation-wall');
+                    if (wall) wall.innerHTML = '<div class="col-span-full text-center text-red-400 text-sm py-4">Database connection failed. Ensure backend is running.</div>';
+                });
+
+                // Fetch Gallery
+                apiCall('/public/gallery').then(docs => {
+                    const grid = document.getElementById('public-gallery-grid');
+                    const homeGrid = document.getElementById('public-home-gallery');
+                    if(grid) {
+                        grid.innerHTML = docs.length ? '' : '<div class="col-span-full text-center text-gray-500 py-10">Check back later for photos!</div>';
+                        docs.forEach(d => { grid.innerHTML += `<div class="aspect-square rounded-2xl overflow-hidden shadow-lg group relative cursor-pointer" onclick="window.openLightbox('${d.url}')"><img src="${d.url}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><p class="text-white text-sm font-medium">${d.caption}</p></div></div>`; });
+                    }
+                    if(homeGrid) {
+                        homeGrid.innerHTML = docs.length ? '' : '<div class="col-span-full text-center text-gray-400 py-10 bg-gray-50 rounded-2xl border border-gray-100">No recent highlights.</div>';
+                        docs.slice(0, 4).forEach(d => { homeGrid.innerHTML += `<div class="aspect-square rounded-2xl overflow-hidden shadow-md group relative cursor-pointer" onclick="window.openLightbox('${d.url}')"><img src="${d.url}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><p class="text-white text-xs font-medium">${d.caption}</p></div></div>`; });
+                    }
+                }).catch(err => {
+                    const grid = document.getElementById('public-gallery-grid');
+                    const homeGrid = document.getElementById('public-home-gallery');
+                    if(grid) grid.innerHTML = '<div class="col-span-full text-center text-red-400 text-sm py-10">Database connection failed.</div>';
+                    if(homeGrid) homeGrid.innerHTML = '<div class="col-span-full text-center text-red-400 text-sm py-10 bg-gray-50 rounded-2xl border border-gray-100">Database connection failed.</div>';
+                });
+
+                // Fetch Events
+                apiCall('/public/events').then(docs => {
+                    const grid = document.getElementById('public-news-grid');
+                    const homeGrid = document.getElementById('public-home-news');
+                    if(grid) {
+                        grid.innerHTML = docs.length ? '' : '<div class="col-span-full text-center text-gray-500 py-10">No recent updates.</div>';
+                        docs.forEach(d => {
+                            const date = new Date(d.created_at).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+                            grid.innerHTML += `<div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"><span class="text-[10px] font-bold uppercase tracking-widest text-brand-green mb-2 block">${date}</span><h3 class="text-xl font-bold text-brand-blueDark mb-3">${d.title}</h3><p class="text-gray-600 text-sm leading-relaxed">${d.content}</p></div>`;
+                        });
+                    }
+                    if(homeGrid) {
+                        homeGrid.innerHTML = docs.length ? '' : '<div class="col-span-full text-center text-gray-400 py-10 bg-gray-50 rounded-2xl border border-gray-100">No recent updates.</div>';
+                        docs.slice(0, 3).forEach(d => {
+                            const date = new Date(d.created_at).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+                            homeGrid.innerHTML += `<div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100"><span class="text-[10px] font-bold uppercase tracking-widest text-brand-green mb-1 block">${date}</span><h3 class="font-bold text-brand-blueDark mb-1 text-sm">${d.title}</h3><p class="text-gray-500 text-xs line-clamp-2">${d.content}</p></div>`;
+                        });
+                    }
+                }).catch(err => {
+                    const grid = document.getElementById('public-news-grid');
+                    const homeGrid = document.getElementById('public-home-news');
+                    if(grid) grid.innerHTML = '<div class="col-span-full text-center text-red-400 text-sm py-10">Database connection failed.</div>';
+                    if(homeGrid) homeGrid.innerHTML = '<div class="col-span-full text-center text-red-400 text-sm py-10 bg-gray-50 rounded-2xl border border-gray-100">Database connection failed.</div>';
+                });
+            } catch (err) { console.error('Error loading public data'); }
+        }
+
+        window.submitContact = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-contact', true);
+            const payload = {
+                name: document.getElementById('contact_name').value, email: document.getElementById('contact_email').value,
+                subject: document.getElementById('contact_subject').value, message: document.getElementById('contact_message').value
+            };
+            try {
+                await apiCall('/public/messages', 'POST', payload);
+                window.showToast('Message sent! We will respond shortly.');
+                document.getElementById('contactForm').reset();
+            } catch (err) { window.showToast('Failed to connect to server.', 'error'); } 
+            finally { window.setLoading('btn-contact', false); }
+        };
+
+        window.submitVolunteer = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-volunteer', true);
+            const payload = {
+                name: document.getElementById('vol_name').value, email: document.getElementById('vol_email').value,
+                skills: document.getElementById('vol_skills').value, message: document.getElementById('vol_message').value
+            };
+            try {
+                await apiCall('/public/volunteers', 'POST', payload);
+                window.showToast('Application received! Thank you.');
+                document.getElementById('volunteerForm').reset();
+            } catch (err) { window.showToast('Failed to submit application.', 'error'); } 
+            finally { window.setLoading('btn-volunteer', false); }
+        };
+
+        window.handleDonation = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-donate', true);
+            const amount = document.getElementById('don_amount').value;
+            const name = document.getElementById('don_name').value;
+            const phone = document.getElementById('don_phone').value;
+            
+            try {
+                await apiCall('/mpesa/donate', 'POST', { name, amount, phone: '+254' + phone });
+                document.getElementById('mpesa-instructions').classList.remove('hidden');
+                document.getElementById('btn-donate').classList.add('hidden');
+                window.showToast('Check your phone to complete M-Pesa transaction.');
+                setTimeout(() => {
+                    document.getElementById('donateForm').reset();
+                    document.getElementById('mpesa-instructions').classList.add('hidden');
+                    document.getElementById('btn-donate').classList.remove('hidden');
+                    window.switchPage('home');
+                    loadPublicData(); 
+                }, 15000); 
+            } catch (err) {
+                window.showToast('Error initiating M-Pesa.', 'error');
+            } finally { window.setLoading('btn-donate', false); }
+        };
+
+        window.submitNewsletter = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-nl');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+            try {
+                await apiCall('/public/subscribers', 'POST', { email: document.getElementById('nl_email').value });
+                window.showToast('Subscribed to newsletter!');
+                document.getElementById('nl_email').value = '';
+            } catch (err) { window.showToast('Subscription failed.', 'error'); }
+            finally { btn.innerHTML = '<i class="fas fa-paper-plane"></i>'; btn.disabled = false; }
+        };
+
+        // --- ADMIN ACTIONS (SECURE) ---
+
+        window.handleLogin = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-login', true);
+            const email = document.getElementById('login_email').value;
+            const password = document.getElementById('login_password').value;
+            
+            try {
+                const res = await apiCall('/auth/login', 'POST', { email, password });
+                localStorage.setItem('adminToken', res.token);
+                localStorage.setItem('adminEmail', res.email);
+                document.getElementById('admin-display-name').innerText = res.email;
+                window.showToast('Portal Access Granted'); 
+                window.switchPage('dashboard');
+            } catch (err) {
+                window.showToast(err.message || 'Invalid credentials', 'error');
+            } finally {
+                window.setLoading('btn-login', false);
+            }
+        };
+
+        window.logout = () => { 
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminEmail');
+            window.switchPage('home'); 
+            window.showToast('Logged out'); 
+        };
+
+        window.adminAddGalleryImage = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-add-gal', true);
+            try {
+                await apiCall('/admin/gallery', 'POST', { url: document.getElementById('gal_url').value, caption: document.getElementById('gal_caption').value });
+                window.showToast('Image published directly to Live Site!');
+                e.target.reset();
+                window.loadDashboardData();
+                loadPublicData();
+            } catch(err) { window.showToast('Error: '+err.message, 'error'); }
+            finally { window.setLoading('btn-add-gal', false); }
+        };
+
+        window.adminDeleteRecord = async (collectionName, docId) => {
+            if(!confirm('Are you sure you want to delete this record?')) return;
+            try {
+                await apiCall(`/admin/${collectionName}/${docId}`, 'DELETE');
+                window.showToast('Record deleted.');
+                window.loadDashboardData();
+                loadPublicData();
+            } catch(err) { window.showToast('Error deleting: '+err.message, 'error'); }
+        };
+
+        window.adminUpdateVolStatus = async (docId, status) => {
+            try {
+                await apiCall(`/admin/volunteers/${docId}/status`, 'PUT', { status });
+                window.showToast('Status updated to ' + status);
+                window.loadDashboardData();
+            } catch(err) { window.showToast('Error: '+err.message, 'error'); }
+        };
+
+        window.adminAddNews = async (e) => {
+            e.preventDefault();
+            window.setLoading('btn-add-news', true);
+            try {
+                await apiCall('/admin/events', 'POST', { title: document.getElementById('news_title').value, content: document.getElementById('news_content').value });
+                window.showToast('News updated on Front Page instantly!');
+                e.target.reset();
+                window.loadDashboardData();
+                loadPublicData();
+            } catch(err) { window.showToast('Error: '+err.message, 'error'); }
+            finally { window.setLoading('btn-add-news', false); }
+        };
+
+        window.loadDashboardData = async function() {
+            try {
+                const data = await apiCall('/admin/dashboard');
+                
+                // Render Donations
+                const tbodyD = document.getElementById('dash-table-donations');
+                let total = 0; tbodyD.innerHTML = '';
+                data.donations.forEach(d => {
+                    total += Number(d.amount);
+                    const date = new Date(d.created_at).toLocaleDateString();
+                    tbodyD.innerHTML += `<tr class="border-b"><td class="p-4 font-bold text-gray-700">${d.name}</td><td class="p-4 text-gray-500">${d.phone}</td><td class="p-4 font-bold text-brand-green">KES ${Number(d.amount).toLocaleString()}</td><td class="p-4 text-gray-400">${date}</td></tr>`;
+                });
+                document.getElementById('dash-total-donations').innerText = `KES ${total.toLocaleString()}`;
+                if(!data.donations.length) tbodyD.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-gray-400">No data</td></tr>';
+
+                // Render Messages
+                const listM = document.getElementById('admin-messages-list');
+                document.getElementById('dash-total-messages').innerText = data.messages.length;
+                listM.innerHTML = '';
+                data.messages.forEach(m => {
+                    const date = new Date(m.created_at).toLocaleString();
+                    listM.innerHTML += `
+                        <div class="p-5 hover:bg-gray-50 flex flex-col md:flex-row gap-4 justify-between items-start">
+                            <div><h4 class="font-bold text-gray-800">${m.name} <span class="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded ml-2">${m.email}</span></h4><p class="text-sm font-semibold text-brand-blue mt-1">${m.subject || 'No Subject'}</p><p class="text-sm text-gray-600 mt-2">${m.message}</p><p class="text-[10px] text-gray-400 mt-2">${date}</p></div>
+                            <button onclick="window.adminDeleteRecord('messages', ${m.id})" class="text-red-500 hover:bg-red-50 p-2 rounded shrink-0"><i class="fas fa-trash-alt"></i></button>
+                        </div>`;
+                });
+                if(!data.messages.length) listM.innerHTML = '<div class="p-6 text-center text-gray-400">Inbox is empty.</div>';
+
+                // Render Volunteers
+                const tbodyV = document.getElementById('admin-volunteers-list');
+                document.getElementById('dash-total-volunteers').innerText = data.volunteers.length;
+                tbodyV.innerHTML = '';
+                data.volunteers.forEach(v => {
+                    const statusColor = v.status === 'approved' ? 'text-green-600 bg-green-100' : (v.status === 'rejected' ? 'text-red-600 bg-red-100' : 'text-orange-600 bg-orange-100');
+                    tbodyV.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4"><p class="font-bold">${v.name}</p><p class="text-xs text-gray-500">${v.email}</p></td>
+                            <td class="p-4 text-sm text-gray-600">${v.skills}</td>
+                            <td class="p-4 text-xs text-gray-500">${v.message}</td>
+                            <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold uppercase ${statusColor}">${v.status || 'pending'}</span></td>
+                            <td class="p-4 flex gap-2">
+                                <button onclick="window.adminUpdateVolStatus(${v.id}, 'approved')" class="text-green-600 hover:underline text-xs font-bold">Approve</button>
+                                <button onclick="window.adminUpdateVolStatus(${v.id}, 'rejected')" class="text-red-600 hover:underline text-xs font-bold">Reject</button>
+                            </td>
+                        </tr>`;
+                });
+                if(!data.volunteers.length) tbodyV.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-400">No applicants yet.</td></tr>';
+
+                // Render Subscribers
+                const listS = document.getElementById('admin-subscribers-list');
+                document.getElementById('dash-total-subscribers').innerText = data.subscribers.length;
+                listS.innerHTML = '';
+                data.subscribers.forEach(s => {
+                    listS.innerHTML += `<li class="py-3 flex justify-between items-center"><i class="fas fa-envelope text-gray-300 mr-3"></i> <span class="flex-grow">${s.email}</span> <button onclick="window.adminDeleteRecord('subscribers', ${s.id})" class="text-red-400 hover:text-red-600 text-xs"><i class="fas fa-times"></i></button></li>`;
+                });
+                if(!data.subscribers.length) listS.innerHTML = '<li class="py-4 text-center text-gray-400">No subscribers.</li>';
+
+                // Reload gallery & news via public endpoints
+                apiCall('/public/gallery').then(docs => {
+                    const grid = document.getElementById('admin-gallery-grid');
+                    grid.innerHTML = '';
+                    docs.forEach(img => {
+                        grid.innerHTML += `<div class="bg-gray-50 rounded-lg overflow-hidden border border-gray-200 shadow-sm relative group"><img src="${img.url}" class="w-full aspect-video object-cover"><div class="p-2"><p class="text-xs text-gray-600 truncate">${img.caption}</p></div><button onclick="window.adminDeleteRecord('gallery', ${img.id})" class="absolute top-2 right-2 bg-red-500 text-white w-6 h-6 rounded-full opacity-0 group-hover:opacity-100 transition text-xs shadow-md"><i class="fas fa-trash"></i></button></div>`;
+                    });
+                    if(!docs.length) grid.innerHTML = '<div class="col-span-full py-6 text-gray-400 text-sm">No images. Use form above to add some.</div>';
+                }).catch(()=>{});
+
+                apiCall('/public/events').then(docs => {
+                    const list = document.getElementById('admin-news-list');
+                    list.innerHTML = '';
+                    docs.forEach(n => {
+                        const date = new Date(n.created_at).toLocaleString();
+                        list.innerHTML += `<div class="bg-white p-4 border border-gray-100 rounded-lg flex justify-between items-center"><div><h4 class="font-bold text-gray-800">${n.title}</h4><p class="text-xs text-gray-400">${date}</p></div><button onclick="window.adminDeleteRecord('events', ${n.id})" class="text-red-500 text-sm"><i class="fas fa-trash"></i> Delete</button></div>`;
+                    });
+                    if(!docs.length) list.innerHTML = '<div class="py-4 text-gray-400 text-sm">No news posted.</div>';
+                }).catch(()=>{});
+
+            } catch (error) {
+                if (error.message.includes('Invalid') || error.message.includes('Access denied')) {
+                    window.logout();
+                } else {
+                    console.error('Failed to load dashboard data:', error);
+                }
+            }
+        };
+    </script>
+</body>
+</html>
